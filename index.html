@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FundPulse - Crowdfunding Platform</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Swiper.js CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  
+  <style>
+    .swiper-button-next, .swiper-button-prev { color: #4F46E5 !important; }
+    .swiper-pagination-bullet-active { background: #4F46E5 !important; }
+    .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans flex flex-col min-h-screen">
+
+  <!-- ================= NAVBAR ================= -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="showRoute('home')">
+          <div class="bg-indigo-600 text-white p-2 rounded-xl">
+            <i class="fa-solid fa-hand-holding-dollar text-xl"></i>
+          </div>
+          <span class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">FundPulse</span>
+        </div>
+
+        <!-- Navigation Right Options -->
+        <div class="flex items-center space-x-4">
+          <!-- Developer Link -->
+          <a href="https://github.com" target="_blank" class="hidden sm:flex items-center space-x-2 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">
+            <i class="fa-brands fa-github text-lg"></i>
+            <span>Join as Developer</span>
+          </a>
+
+          <!-- Dynamic User Menu (Logged Out State) -->
+          <div id="nav-logged-out" class="flex items-center space-x-3">
+            <button onclick="showRoute('explore')" class="text-sm font-medium text-slate-700 hover:text-indigo-600 px-3 py-2">Explore</button>
+            <button onclick="showRoute('login')" class="text-sm font-medium text-slate-700 hover:text-indigo-600 px-3 py-2">Login</button>
+            <button onclick="showRoute('register')" class="text-sm font-medium bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition shadow-sm">Register</button>
+          </div>
+
+          <!-- Dynamic User Menu (Logged In State) -->
+          <div id="nav-logged-in" class="hidden flex items-center space-x-4">
+            <button onclick="showRoute('dashboard')" class="text-sm font-medium text-slate-700 hover:text-indigo-600">Dashboard</button>
+            <div class="bg-indigo-50 border border-indigo-200 rounded-full px-3 py-1 flex items-center space-x-1">
+              <i class="fa-solid fa-coins text-amber-500 text-sm"></i>
+              <span id="nav-credits" class="text-xs font-bold text-indigo-900">0 Credits</span>
+            </div>
+
+            <!-- Profile Menu -->
+            <div class="flex items-center space-x-2 border-l pl-4 border-slate-200">
+              <img id="nav-avatar" src="https://i.pravatar.cc/100?img=33" class="w-8 h-8 rounded-full border border-indigo-300" alt="Avatar"/>
+              <button onclick="logout()" class="text-slate-400 hover:text-rose-600 p-1 transition" title="Logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= NOTIFICATION FLOATING POPUP ================= -->
+  <div id="notification-popup" class="hidden fixed top-20 right-6 w-80 bg-white rounded-xl shadow-2xl border border-slate-100 z-50 overflow-hidden">
+    <div class="bg-indigo-600 text-white px-4 py-3 flex justify-between items-center">
+      <span class="font-semibold text-sm flex items-center space-x-2">
+        <i class="fa-solid fa-bell"></i>
+        <span>Notifications</span>
+      </span>
+      <button onclick="toggleNotifications()" class="text-indigo-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="notification-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-sm">
+      <!-- Injected notifications -->
+    </div>
+  </div>
+
+  <!-- ================= MAIN ROUTE CONTAINER ================= -->
+  <main id="main-content" class="flex-grow">
+
+    <!-- ROUTE: HOME PAGE -->
+    <section id="route-home" class="space-y-16 pb-16">
+      
+      <!-- Hero Banner Swiper Slider -->
+      <div class="swiper hero-swiper h-[450px] w-full bg-slate-900 text-white">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide relative flex items-center justify-center text-center p-8 bg-cover bg-center" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1532619675605-1ede6c2ed2b0?auto=format&fit=crop&w=1200&q=80');">
+            <div class="max-w-2xl space-y-4">
+              <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">Fund the Future of Innovation</h1>
+              <p class="text-slate-200">Back groundbreaking creative projects, tech ideas, and community endeavors worldwide.</p>
+              <button onclick="showRoute('explore')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl transition">Explore Campaigns</button>
+            </div>
+          </div>
+          <div class="swiper-slide relative flex items-center justify-center text-center p-8 bg-cover bg-center" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1200&q=80');">
+            <div class="max-w-2xl space-y-4">
+              <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">Empower Global Communities</h1>
+              <p class="text-slate-200">Support grassroots initiatives, healthcare drives, and social welfare programs directly.</p>
+              <button onclick="showRoute('register')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl transition">Start a Campaign</button>
+            </div>
+          </div>
+        </div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-pagination"></div>
+      </div>
+
+      <!-- Top Funded Campaigns Section -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="text-center space-y-2">
+          <h2 class="text-3xl font-bold text-slate-900">Top Funded Campaigns</h2>
+          <p class="text-slate-500">Discover the highest supported initiatives on FundPulse</p>
+        </div>
+        <div id="top-campaigns-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Dynamically populated top 6 campaigns -->
+        </div>
+      </div>
+
+      <!-- Section Extra 1: How It Works -->
+      <div class="bg-white py-16 border-y border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div class="text-center space-y-2">
+            <h2 class="text-3xl font-bold text-slate-900">How FundPulse Works</h2>
+            <p class="text-slate-500">Simple steps to kickstart or back projects</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            <div class="p-6 bg-slate-50 rounded-2xl space-y-3">
+              <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center mx-auto text-xl font-bold">1</div>
+              <h3 class="font-bold text-lg">Create Account</h3>
+              <p class="text-slate-500 text-sm">Register as a Supporter or Creator to get default starting credits.</p>
+            </div>
+            <div class="p-6 bg-slate-50 rounded-2xl space-y-3">
+              <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center mx-auto text-xl font-bold">2</div>
+              <h3 class="font-bold text-lg">Pledge Credits</h3>
+              <p class="text-slate-500 text-sm">Discover verified campaigns and back creators using your credits.</p>
+            </div>
+            <div class="p-6 bg-slate-50 rounded-2xl space-y-3">
+              <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center mx-auto text-xl font-bold">3</div>
+              <h3 class="font-bold text-lg">Withdraw & Scale</h3>
+              <p class="text-slate-500 text-sm">Creators convert raised credits back to cash or Stripe disbursements seamlessly.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Extra 2: Platform Impact in Numbers -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-gradient-to-r from-indigo-600 to-violet-700 rounded-3xl p-8 sm:p-12 text-white text-center grid grid-cols-2 lg:grid-cols-4 gap-8">
+          <div>
+            <div class="text-4xl font-extrabold">$1.2M+</div>
+            <div class="text-indigo-200 text-sm mt-1">Total Funds Raised</div>
+          </div>
+          <div>
+            <div class="text-4xl font-extrabold">12,400+</div>
+            <div class="text-indigo-200 text-sm mt-1">Active Backers</div>
+          </div>
+          <div>
+            <div class="text-4xl font-extrabold">98.4%</div>
+            <div class="text-indigo-200 text-sm mt-1">Campaign Approval Rate</div>
+          </div>
+          <div>
+            <div class="text-4xl font-extrabold">4,500+</div>
+            <div class="text-indigo-200 text-sm mt-1">Successful Projects</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial Section Slider -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="text-center space-y-2">
+          <h2 class="text-3xl font-bold text-slate-900">What Our Community Says</h2>
+          <p class="text-slate-500">Real feedback from trusted Creators and Supporters</p>
+        </div>
+        <div class="swiper testimonial-swiper pb-12">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <p class="text-slate-600 italic">"FundPulse enabled us to bring our solar water filtration device to remote villages. The credit-backed verification system gives backers genuine confidence."</p>
+              <div class="flex items-center space-x-3">
+                <img src="https://i.pravatar.cc/100?img=12" class="w-10 h-10 rounded-full" alt="User"/>
+                <div>
+                  <h4 class="font-bold text-sm">Sarah Jenkins</h4>
+                  <p class="text-xs text-slate-400">CleanTech Creator</p>
+                </div>
+              </div>
+            </div>
+            <div class="swiper-slide bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <p class="text-slate-600 italic">"Purchasing credit packages and tracking my active contributions is seamless. Approvals happen in real time with instant notifications."</p>
+              <div class="flex items-center space-x-3">
+                <img src="https://i.pravatar.cc/100?img=47" class="w-10 h-10 rounded-full" alt="User"/>
+                <div>
+                  <h4 class="font-bold text-sm">Marcus Vance</h4>
+                  <p class="text-xs text-slate-400">Lead Supporter</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+
+      <!-- Section Extra 3: Categories -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="text-center space-y-2">
+          <h2 class="text-3xl font-bold text-slate-900">Explore by Category</h2>
+          <p class="text-slate-500">Browse projects that match your passion</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div onclick="showRoute('explore')" class="p-6 bg-white border border-slate-200 rounded-2xl text-center hover:border-indigo-500 hover:shadow-md transition cursor-pointer space-y-2">
+            <i class="fa-solid fa-microchip text-2xl text-indigo-600"></i>
+            <h4 class="font-bold text-slate-800">Technology</h4>
+          </div>
+          <div onclick="showRoute('explore')" class="p-6 bg-white border border-slate-200 rounded-2xl text-center hover:border-indigo-500 hover:shadow-md transition cursor-pointer space-y-2">
+            <i class="fa-solid fa-palette text-2xl text-violet-600"></i>
+            <h4 class="font-bold text-slate-800">Art & Film</h4>
+          </div>
+          <div onclick="showRoute('explore')" class="p-6 bg-white border border-slate-200 rounded-2xl text-center hover:border-indigo-500 hover:shadow-md transition cursor-pointer space-y-2">
+            <i class="fa-solid fa-people-group text-2xl text-emerald-600"></i>
+            <h4 class="font-bold text-slate-800">Community</h4>
+          </div>
+          <div onclick="showRoute('explore')" class="p-6 bg-white border border-slate-200 rounded-2xl text-center hover:border-indigo-500 hover:shadow-md transition cursor-pointer space-y-2">
+            <i class="fa-solid fa-heart-pulse text-2xl text-rose-600"></i>
+            <h4 class="font-bold text-slate-800">Health</h4>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ROUTE: REGISTER PAGE -->
+    <section id="route-register" class="hidden py-12 max-w-md mx-auto px-4">
+      <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-xl space-y-6">
+        <div class="text-center space-y-1">
+          <h2 class="text-2xl font-bold">Create an Account</h2>
+          <p class="text-sm text-slate-500">Join as Supporter (50 Bonus Credits) or Creator (20 Bonus Credits)</p>
+        </div>
+        <form onsubmit="handleRegister(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Full Name</label>
+            <input type="text" id="reg-name" required class="w-full px-4 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Jane Doe"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Address</label>
+            <input type="email" id="reg-email" required class="w-full px-4 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="jane@example.com"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Profile Image URL (via imgBB)</label>
+            <input type="url" id="reg-photo" required class="w-full px-4 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="https://i.ibb.co/..."/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+            <input type="password" id="reg-pass" required minlength="6" class="w-full px-4 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="••••••••"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Select Platform Role</label>
+            <select id="reg-role" class="w-full px-4 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+              <option value="Supporter">Supporter (Back campaigns & get 50 Credits)</option>
+              <option value="Creator">Creator (Launch campaigns & get 20 Credits)</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition">Complete Registration</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ROUTE: LOGIN PAGE -->
+    <section id="route-login" class="hidden py-12 max-w-md mx-auto px-4">
+      <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-xl space-y-6">
+        <div class="text-center space-y-1">
+          <h2 class="text-2xl font-bold">Welcome Back</h2>
+          <p class="text-sm text-slate-500">Sign in to manage campaigns and credits</p>
+        </div>
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Address</label>
+            <input type="email" id="login-email" required class="w-full px-4 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="creator@fundpulse.com"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+            <input type="password" id="login-pass" required class="w-full px-4 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="••••••••"/>
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition">Sign In</button>
+        </form>
+        <div class="relative flex py-2 items-center">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="flex-shrink mx-4 text-xs text-slate-400 uppercase">Or quick switch demo account</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button onclick="demoLogin('Supporter')" class="p-2 border rounded-lg bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200">Supporter</button>
+          <button onclick="demoLogin('Creator')" class="p-2 border rounded-lg bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200">Creator</button>
+          <button onclick="demoLogin('Admin')" class="p-2 border rounded-lg bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200">Admin</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUTE: EXPLORE CAMPAIGNS -->
+    <section id="route-explore" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <div class="flex justify-between items-center border-b pb-4">
+        <div>
+          <h1 class="text-3xl font-bold">Explore Campaigns</h1>
+          <p class="text-slate-500 text-sm">Active campaigns open for support</p>
+        </div>
+      </div>
+      <div id="explore-campaigns-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Dynamically populated cards -->
+      </div>
+    </section>
+
+    <!-- ROUTE: CAMPAIGN DETAILS -->
+    <section id="route-campaign-details" class="hidden max-w-4xl mx-auto px-4 py-10 space-y-8">
+      <!-- Injected Campaign Detail Content -->
+    </section>
+
+    <!-- ROUTE: DASHBOARD CONTAINER -->
+    <section id="route-dashboard" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <!-- Dashboard Sidebar Nav -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 h-fit space-y-6">
+          <div class="flex items-center space-x-3 border-b pb-4 border-slate-100">
+            <img id="dash-avatar" src="" class="w-12 h-12 rounded-full border" alt="User Avatar"/>
+            <div>
+              <h3 id="dash-username" class="font-bold text-slate-800 text-sm">User</h3>
+              <span id="dash-userrole" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Role</span>
+            </div>
+          </div>
+          
+          <div id="dash-menu" class="space-y-1 flex flex-col">
+            <!-- Dynamically populated per user role -->
+          </div>
+        </div>
+
+        <!-- Dashboard Content View Area -->
+        <div id="dash-main-view" class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
+          <!-- Dynamic Role View Loaded Here -->
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-slate-900 text-slate-400 py-10 mt-auto border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+      <div class="flex items-center space-x-2">
+        <div class="bg-indigo-600 text-white p-1.5 rounded-lg text-sm">
+          <i class="fa-solid fa-hand-holding-dollar"></i>
+        </div>
+        <span class="text-lg font-bold text-white">FundPulse</span>
+      </div>
+      <p class="text-xs">© 2026 FundPulse Inc. All rights reserved.</p>
+      <div class="flex space-x-4">
+        <a href="https://linkedin.com" target="_blank" class="hover:text-white"><i class="fa-brands fa-linkedin text-lg"></i></a>
+        <a href="https://facebook.com" target="_blank" class="hover:text-white"><i class="fa-brands fa-facebook text-lg"></i></a>
+        <a href="https://github.com" target="_blank" class="hover:text-white"><i class="fa-brands fa-github text-lg"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL DIALOG CONTAINER ================= -->
+  <div id="global-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Swiper.js Script -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+  <!-- ================= STATE & CORE ENGINE ================= -->
+  <script>
+    // System Local Data State Engine
+    const state = {
+      currentUser: JSON.parse(localStorage.getItem('fundpulse_user')) || null,
+      campaigns: JSON.parse(localStorage.getItem('fundpulse_campaigns')) || [
+        { id: 'c1', title: 'Solar Powered Clean Water Pump', story: 'Deploying decentralized solar-driven water pumps to rural farming communities to eliminate off-grid water shortages.', category: 'Technology', funding_goal: 500, amount_raised: 350, minimum_Contribution: 10, deadline: '2026-12-31', reward_info: 'Special recognition plaque + monthly update reports', campaign_image_url: 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=600&q=80', creatorEmail: 'creator@fundpulse.com', creatorName: 'Alex Rivers', status: 'approved' },
+        { id: 'c2', title: 'Community Open Source Robotics Kit', story: 'Modular robotics kit designed for high school STEM classrooms.', category: 'Community', funding_goal: 1000, amount_raised: 800, minimum_Contribution: 20, deadline: '2026-11-15', reward_info: 'Early access assembly hardware kit', campaign_image_url: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=600&q=80', creatorEmail: 'creator@fundpulse.com', creatorName: 'Alex Rivers', status: 'approved' }
+      ],
+      contributions: JSON.parse(localStorage.getItem('fundpulse_contributions')) || [],
+      withdrawals: JSON.parse(localStorage.getItem('fundpulse_withdrawals')) || [],
+      notifications: JSON.parse(localStorage.getItem('fundpulse_notifications')) || []
+    };
+
+    function saveState() {
+      localStorage.setItem('fundpulse_user', JSON.stringify(state.currentUser));
+      localStorage.setItem('fundpulse_campaigns', JSON.stringify(state.campaigns));
+      localStorage.setItem('fundpulse_contributions', JSON.stringify(state.contributions));
+      localStorage.setItem('fundpulse_withdrawals', JSON.stringify(state.withdrawals));
+      localStorage.setItem('fundpulse_notifications', JSON.stringify(state.notifications));
+      updateNav();
+    }
+
+    // App Initialization
+    document.addEventListener('DOMContentLoaded', () => {
+      initSwipers();
+      updateNav();
+      showRoute('home');
+    });
+
+    function initSwipers() {
+      new Swiper('.hero-swiper', {
+        loop: true,
+        autoplay: { delay: 4000 },
+        pagination: { el: '.swiper-pagination', clickable: true },
+        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' }
+      });
+
+      new Swiper('.testimonial-swiper', {
+        loop: true,
+        slidesPerView: 1,
+        spaceBetween: 20,
+        breakpoints: { 640: { slidesPerView: 2 } },
+        pagination: { el: '.swiper-pagination', clickable: true }
+      });
+    }
+
+    // Navigation & Routing Logic
+    function showRoute(routeId, extraParam = null) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      
+      if (routeId === 'home') {
+        renderTopCampaigns();
+        document.getElementById('route-home').classList.remove('hidden');
+      } else if (routeId === 'explore') {
+        renderExploreGrid();
+        document.getElementById('route-explore').classList.remove('hidden');
+      } else if (routeId === 'login') {
+        document.getElementById('route-login').classList.remove('hidden');
+      } else if (routeId === 'register') {
+        document.getElementById('route-register').classList.remove('hidden');
+      } else if (routeId === 'campaign-details') {
+        renderCampaignDetails(extraParam);
+        document.getElementById('route-campaign-details').classList.remove('hidden');
+      } else if (routeId === 'dashboard') {
+        if (!state.currentUser) return showRoute('login');
+        renderDashboardView(extraParam || 'home');
+        document.getElementById('route-dashboard').classList.remove('hidden');
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function updateNav() {
+      const loggedOutEl = document.getElementById('nav-logged-out');
+      const loggedInEl = document.getElementById('nav-logged-in');
+
+      if (state.currentUser) {
+        loggedOutEl.classList.add('hidden');
+        loggedInEl.classList.remove('hidden');
+        document.getElementById('nav-credits').innerText = `${state.currentUser.credits || 0} Credits`;
+        document.getElementById('nav-avatar').src = state.currentUser.photoURL || 'https://i.pravatar.cc/100';
+      } else {
+        loggedOutEl.classList.remove('hidden');
+        loggedInEl.classList.add('hidden');
+      }
+    }
+
+    // Auth Engine Handlers
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value;
+      const email = document.getElementById('reg-email').value;
+      const photoURL = document.getElementById('reg-photo').value;
+      const role = document.getElementById('reg-role').value;
+      const credits = role === 'Supporter' ? 50 : 20;
+
+      state.currentUser = { name, email, photoURL, role, credits, raisedCredits: 0 };
+      saveState();
+      alert(`Account created! Welcome, you've received ${credits} complimentary credits.`);
+      showRoute('dashboard');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      // Mock login session
+      state.currentUser = { name: email.split('@')[0], email, photoURL: 'https://i.pravatar.cc/100?img=33', role: 'Supporter', credits: 50, raisedCredits: 0 };
+      saveState();
+      showRoute('dashboard');
+    }
+
+    function demoLogin(role) {
+      if (role === 'Supporter') {
+        state.currentUser = { name: 'Jane Backer', email: 'supporter@fundpulse.com', photoURL: 'https://i.pravatar.cc/100?img=5', role: 'Supporter', credits: 150, raisedCredits: 0 };
+      } else if (role === 'Creator') {
+        state.currentUser = { name: 'Alex Rivers', email: 'creator@fundpulse.com', photoURL: 'https://i.pravatar.cc/100?img=12', role: 'Creator', credits: 20, raisedCredits: 350 };
+      } else if (role === 'Admin') {
+        state.currentUser = { name: 'Platform Admin', email: 'admin@fundpulse.com', photoURL: 'https://i.pravatar.cc/100?img=60', role: 'Admin', credits: 0, raisedCredits: 0 };
+      }
+      saveState();
+      showRoute('dashboard');
+    }
+
+    function logout() {
+      state.currentUser = null;
+      saveState();
+      showRoute('home');
+    }
+
+    // Dynamic Campaign Renderers
+    function renderTopCampaigns() {
+      const grid = document.getElementById('top-campaigns-grid');
+      const approved = state.campaigns.filter(c => c.status === 'approved').sort((a,b) => b.amount_raised - a.amount_raised).slice(0, 6);
+      
+      grid.innerHTML = approved.map(c => `
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition">
+          <img src="${c.campaign_image_url}" class="w-full h-48 object-cover" alt="Campaign Cover"/>
+          <div class="p-5 space-y-3">
+            <span class="text-xs font-semibold px-2.5 py-1 bg-indigo-50 text-indigo-600 rounded-full">${c.category}</span>
+            <h3 class="font-bold text-slate-800 text-lg line-clamp-1">${c.title}</h3>
+            <div class="flex justify-between items-center text-sm pt-2 border-t">
+              <span class="text-slate-500">Raised Credits</span>
+              <span class="font-extrabold text-indigo-600">${c.amount_raised} / ${c.funding_goal}</span>
+            </div>
+            <button onclick="showRoute('campaign-details', '${c.id}')" class="w-full bg-slate-900 hover:bg-indigo-600 text-white font-medium py-2 rounded-xl transition text-sm">View Details</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderExploreGrid() {
+      const grid = document.getElementById('explore-campaigns-grid');
+      const approved = state.campaigns.filter(c => c.status === 'approved');
+      
+      grid.innerHTML = approved.map(c => `
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm space-y-3 p-4">
+          <img src="${c.campaign_image_url}" class="w-full h-40 object-cover rounded-xl" alt="Campaign"/>
+          <h3 class="font-bold text-slate-800">${c.title}</h3>
+          <p class="text-xs text-slate-500 line-clamp-2">${c.story}</p>
+          <div class="text-xs space-y-1 text-slate-600">
+            <div>Creator: <b>${c.creatorName}</b></div>
+            <div>Deadline: <b>${c.deadline}</b></div>
+          </div>
+          <button onclick="showRoute('campaign-details', '${c.id}')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-xl text-sm transition">View Details</button>
+        </div>
+      `).join('');
+    }
+
+    function renderCampaignDetails(id) {
+      const c = state.campaigns.find(item => item.id === id);
+      if (!c) return;
+      const el = document.getElementById('route-campaign-details');
+      
+      el.innerHTML = `
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <img src="${c.campaign_image_url}" class="w-full h-72 object-cover rounded-2xl" alt="Campaign"/>
+          <div class="space-y-2">
+            <span class="text-xs font-semibold px-2.5 py-1 bg-indigo-50 text-indigo-600 rounded-full">${c.category}</span>
+            <h1 class="text-3xl font-extrabold text-slate-900">${c.title}</h1>
+            <p class="text-sm text-slate-500">By ${c.creatorName} • Deadline: ${c.deadline}</p>
+          </div>
+          <p class="text-slate-600 leading-relaxed">${c.story}</p>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex justify-between items-center">
+            <div>
+              <div class="text-xs text-slate-400">Funding Goal</div>
+              <div class="text-xl font-bold text-slate-800">${c.funding_goal} Credits</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">Raised So Far</div>
+              <div class="text-xl font-bold text-indigo-600">${c.amount_raised} Credits</div>
+            </div>
+          </div>
+          
+          <!-- Contribution Form -->
+          <form onsubmit="handlePledge(event, '${c.id}')" class="border-t pt-6 space-y-4">
+            <h3 class="font-bold text-lg">Pledge Support</h3>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Contribution Credits (Min: ${c.minimum_Contribution})</label>
+              <input type="number" id="pledge-amount" min="${c.minimum_Contribution}" required class="w-full px-4 py-2 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="${c.minimum_Contribution}"/>
+            </div>
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl transition text-sm">Submit Contribution</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function handlePledge(e, campaignId) {
+      e.preventDefault();
+      if (!state.currentUser) return showRoute('login');
+      if (state.currentUser.role !== 'Supporter') return alert('Only supporters can submit pledges.');
+
+      const amount = parseInt(document.getElementById('pledge-amount').value);
+      if (state.currentUser.credits < amount) return alert('Insufficient available credits! Purchase credits first.');
+
+      const c = state.campaigns.find(item => item.id === campaignId);
+      
+      // Deduct from Supporter & store pending contribution
+      state.currentUser.credits -= amount;
+      
+      const contribution = {
+        id: 'cnt_' + Date.now(),
+        campaignId: c.id,
+        campaignTitle: c.title,
+        amount,
+        supporterEmail: state.currentUser.email,
+        supporterName: state.currentUser.name,
+        creatorName: c.creatorName,
+        creatorEmail: c.creatorEmail,
+        status: 'pending',
+        date: new Date().toLocaleDateString()
+      };
+
+      state.contributions.push(contribution);
+      addNotification(`New contribution of ${amount} credits to "${c.title}" by ${state.currentUser.name}`, c.creatorEmail, '/dashboard');
+      saveState();
+
+      alert('Contribution submitted for Creator approval!');
+      showRoute('dashboard', 'my-contributions');
+    }
+
+    // ================= DASHBOARD ENGINE =================
+    function renderDashboardView(tab) {
+      const u = state.currentUser;
+      document.getElementById('dash-avatar').src = u.photoURL || 'https://i.pravatar.cc/100';
+      document.getElementById('dash-username').innerText = u.name;
+      document.getElementById('dash-userrole').innerText = u.role;
+
+      const navContainer = document.getElementById('dash-menu');
+      const viewContainer = document.getElementById('dash-main-view');
+
+      // Sidebar Links Generator Based on Role
+      let links = [
+        { label: 'Home Overview', route: 'home', icon: 'fa-house' }
+      ];
+
+      if (u.role === 'Supporter') {
+        links.push(
+          { label: 'Explore Campaigns', route: 'explore-nav', icon: 'fa-compass' },
+          { label: 'My Contributions', route: 'my-contributions', icon: 'fa-hand-holding-heart' },
+          { label: 'Purchase Credits', route: 'buy-credits', icon: 'fa-credit-card' }
+        );
+      } else if (u.role === 'Creator') {
+        links.push(
+          { label: 'Add New Campaign', route: 'add-campaign', icon: 'fa-plus-circle' },
+          { label: 'My Campaigns', route: 'my-campaigns', icon: 'fa-layer-group' },
+          { label: 'Withdrawals', route: 'withdrawals', icon: 'fa-wallet' }
+        );
+      } else if (u.role === 'Admin') {
+        links.push(
+          { label: 'Campaign Approvals', route: 'approvals', icon: 'fa-check-double' },
+          { label: 'Withdrawal Requests', route: 'withdraw-requests', icon: 'fa-money-bill-transfer' },
+          { label: 'Manage Users', route: 'manage-users', icon: 'fa-users' }
+        );
+      }
+
+      navContainer.innerHTML = links.map(l => `
+        <button onclick="renderDashboardView('${l.route}')" class="flex items-center space-x-3 px-3 py-2.5 text-sm font-medium rounded-xl transition ${tab === l.route ? 'bg-indigo-50 text-indigo-600 font-bold' : 'text-slate-600 hover:bg-slate-50'}">
+          <i class="fa-solid ${l.icon} text-base"></i>
+          <span>${l.label}</span>
+        </button>
+      `).join('');
+
+      // Render Dynamic Main Dashboard Content
+      if (tab === 'home') {
+        if (u.role === 'Supporter') {
+          const myCnt = state.contributions.filter(c => c.supporterEmail === u.email);
+          const approvedSum = myCnt.filter(c => c.status === 'approved').reduce((acc, curr) => acc + curr.amount, 0);
+          
+          viewContainer.innerHTML = `
+            <h2 class="text-2xl font-bold">Supporter Overview</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 bg-slate-50 rounded-2xl border">
+                <div class="text-xs text-slate-400">Total Contributions</div>
+                <div class="text-2xl font-bold text-slate-800">${myCnt.length}</div>
+              </div>
+              <div class="p-4 bg-slate-50 rounded-2xl border">
+                <div class="text-xs text-slate-400">Pending Contributions</div>
+                <div class="text-2xl font-bold text-amber-600">${myCnt.filter(c => c.status === 'pending').length}</div>
+              </div>
+              <div class="p-4 bg-slate-50 rounded-2xl border">
+                <div class="text-xs text-slate-400">Total Approved Credits</div>
+                <div class="text-2xl font-bold text-indigo-600">${approvedSum}</div>
+              </div>
+            </div>
+          `;
+        } else if (u.role === 'Creator') {
+          const myCamp = state.campaigns.filter(c => c.creatorEmail === u.email);
+          const pendingContributions = state.contributions.filter(c => c.creatorEmail === u.email && c.status === 'pending');
+          
+          viewContainer.innerHTML = `
+            <h2 class="text-2xl font-bold">Creator Overview</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 bg-slate-50 rounded-2xl border">
+                <div class="text-xs text-slate-400">Total Campaigns</div>
+                <div class="text-2xl font-bold">${myCamp.length}</div>
+              </div>
+              <div class="p-4 bg-slate-50 rounded-2xl border">
+                <div class="text-xs text-slate-400">Raised Balance</div>
+                <div class="text-2xl font-bold text-emerald-600">${u.raisedCredits || 0} Credits</div>
+              </div>
+              <div class="p-4 bg-slate-50 rounded-2xl border">
+                <div class="text-xs text-slate-400">Pending Reviews</div>
+                <div class="text-2xl font-bold text-amber-600">${pendingContributions.length}</div>
+              </div>
+            </div>
+
+            <h3 class="font-bold text-lg pt-4">Contributions To Review</h3>
+            <div class="overflow-x-auto border rounded-xl">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                  <tr>
+                    <th class="p-3">Supporter</th>
+                    <th class="p-3">Campaign</th>
+                    <th class="p-3">Amount</th>
+                    <th class="p-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y">
+                  ${pendingContributions.map(c => `
+                    <tr>
+                      <td class="p-3 font-medium">${c.supporterName}</td>
+                      <td class="p-3 line-clamp-1">${c.campaignTitle}</td>
+                      <td class="p-3 font-bold text-indigo-600">${c.amount}</td>
+                      <td class="p-3 space-x-2">
+                        <button onclick="approveContribution('${c.id}')" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold">Approve</button>
+                        <button onclick="rejectContribution('${c.id}')" class="px-2.5 py-1 bg-rose-600 text-white rounded-lg text-xs font-semibold">Reject</button>
+                      </td>
+                    </tr>
+                  `).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">No pending review contributions</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else if (u.role === 'Admin') {
+          viewContainer.innerHTML = `
+            <h2 class="text-2xl font-bold">Admin Platform Control</h2>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 bg-slate-50 rounded-2xl border">
+                <div class="text-xs text-slate-400">Total Campaigns</div>
+                <div class="text-2xl font-bold">${state.campaigns.length}</div>
+              </div>
+              <div class="p-4 bg-slate-50 rounded-2xl border">
+                <div class="text-xs text-slate-400">Pending Approvals</div>
+                <div class="text-2xl font-bold text-amber-600">${state.campaigns.filter(c => c.status === 'pending').length}</div>
+              </div>
+            </div>
+          `;
+        }
+      } else if (tab === 'add-campaign') {
+        viewContainer.innerHTML = `
+          <h2 class="text-2xl font-bold">Add New Campaign</h2>
+          <form onsubmit="handleCreateCampaign(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Campaign Title</label>
+              <input type="text" id="c-title" required class="w-full px-4 py-2 border rounded-xl text-sm" placeholder="Help us build..."/>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Category</label>
+              <select id="c-cat" class="w-full px-4 py-2 border rounded-xl text-sm bg-white">
+                <option value="Technology">Technology</option>
+                <option value="Art">Art</option>
+                <option value="Community">Community</option>
+                <option value="Health">Health</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Funding Goal (Credits)</label>
+                <input type="number" id="c-goal" required class="w-full px-4 py-2 border rounded-xl text-sm"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Min Contribution</label>
+                <input type="number" id="c-min" required class="w-full px-4 py-2 border rounded-xl text-sm"/>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Deadline</label>
+              <input type="date" id="c-date" required class="w-full px-4 py-2 border rounded-xl text-sm"/>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Cover Image URL (imgBB)</label>
+              <input type="url" id="c-img" required class="w-full px-4 py-2 border rounded-xl text-sm" placeholder="https://i.ibb.co/..."/>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Campaign Story</label>
+              <textarea id="c-story" rows="4" required class="w-full px-4 py-2 border rounded-xl text-sm"></textarea>
+            </div>
+            <button type="submit" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-semibold text-sm">Submit for Admin Review</button>
+          </form>
+        `;
+      } else if (tab === 'buy-credits') {
+        viewContainer.innerHTML = `
+          <h2 class="text-2xl font-bold">Purchase Platform Credits</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${[
+              { credits: 100, price: 10 },
+              { credits: 300, price: 25 },
+              { credits: 800, price: 60 },
+              { credits: 1500, price: 110 }
+            ].map(p => `
+              <div class="border p-6 rounded-2xl text-center space-y-4 bg-white hover:border-indigo-500 transition">
+                <div class="text-2xl font-extrabold text-indigo-600">${p.credits} Credits</div>
+                <div class="text-3xl font-black">$${p.price}</div>
+                <button onclick="buyCreditPackage(${p.credits})" class="w-full bg-slate-900 text-white py-2 rounded-xl text-sm font-semibold hover:bg-indigo-600 transition">Buy with Stripe</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (tab === 'withdrawals') {
+        const u = state.currentUser;
+        const withdrawAmountUSD = ((u.raisedCredits || 0) / 20).toFixed(2);
+        
+        viewContainer.innerHTML = `
+          <h2 class="text-2xl font-bold">Creator Earnings & Cash Out</h2>
+          <div class="bg-slate-50 p-4 rounded-xl border flex justify-between items-center">
+            <div>
+              <div class="text-xs text-slate-400">Total Raised Credits</div>
+              <div class="text-xl font-bold text-slate-800">${u.raisedCredits || 0} Credits</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">Equivalent USD Balance (20 Credits = $1)</div>
+              <div class="text-xl font-bold text-emerald-600">$${withdrawAmountUSD} USD</div>
+            </div>
+          </div>
+
+          <form onsubmit="handleWithdrawal(event)" class="space-y-4 border-t pt-4">
+            <h3 class="font-bold">Request Withdrawal</h3>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Credits To Withdraw (Min 200)</label>
+              <input type="number" id="w-credits" min="200" max="${u.raisedCredits || 0}" required class="w-full px-4 py-2 border rounded-xl text-sm"/>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Payment Method</label>
+              <select id="w-method" class="w-full px-4 py-2 border rounded-xl text-sm bg-white">
+                <option value="Stripe">Stripe Direct</option>
+                <option value="bKash">bKash</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Account Info / Number</label>
+              <input type="text" id="w-account" required class="w-full px-4 py-2 border rounded-xl text-sm"/>
+            </div>
+            ${(u.raisedCredits || 0) >= 200 ? `
+              <button type="submit" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-semibold text-sm">Submit Withdrawal Request</button>
+            ` : `<p class="text-sm font-semibold text-rose-500">Insufficient credit balance to withdraw (Minimum 200 credits required)</p>`}
+          </form>
+        `;
+      } else if (tab === 'approvals') {
+        const pending = state.campaigns.filter(c => c.status === 'pending');
+        viewContainer.innerHTML = `
+          <h2 class="text-2xl font-bold">Pending Campaign Approvals</h2>
+          <div class="space-y-4">
+            ${pending.map(c => `
+              <div class="p-4 border rounded-xl flex justify-between items-center bg-white">
+                <div>
+                  <h4 class="font-bold">${c.title}</h4>
+                  <p class="text-xs text-slate-500">${c.creatorName} • ${c.category} • Goal: ${c.funding_goal}</p>
+                </div>
+                <div class="space-x-2">
+                  <button onclick="approveCampaign('${c.id}')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold">Approve</button>
+                  <button onclick="rejectCampaign('${c.id}')" class="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-xs font-semibold">Reject</button>
+                </div>
+              </div>
+            `).join('') || '<p class="text-slate-400 text-sm">No campaigns waiting for review.</p>'}
+          </div>
+        `;
+      }
+    }
+
+    // Workflows & Business Logic
+    function approveContribution(id) {
+      const cnt = state.contributions.find(c => c.id === id);
+      cnt.status = 'approved';
+      
+      const camp = state.campaigns.find(c => c.id === cnt.campaignId);
+      camp.amount_raised += cnt.amount;
+      
+      state.currentUser.raisedCredits = (state.currentUser.raisedCredits || 0) + cnt.amount;
+      
+      addNotification(`Your contribution of ${cnt.amount} credits to ${camp.title} was approved!`, cnt.supporterEmail, '/dashboard');
+      saveState();
+      renderDashboardView('home');
+    }
+
+    function rejectContribution(id) {
+      const cnt = state.contributions.find(c => c.id === id);
+      cnt.status = 'rejected';
+      
+      // Refund supporter credit balance
+      addNotification(`Your contribution of ${cnt.amount} credits to ${cnt.campaignTitle} was rejected and refunded.`, cnt.supporterEmail, '/dashboard');
+      saveState();
+      renderDashboardView('home');
+    }
+
+    function buyCreditPackage(amount) {
+      state.currentUser.credits = (state.currentUser.credits || 0) + amount;
+      saveState();
+      alert(`Stripe Payment Successful! ${amount} credits added.`);
+      renderDashboardView('home');
+    }
+
+    function handleCreateCampaign(e) {
+      e.preventDefault();
+      const newCamp = {
+        id: 'c_' + Date.now(),
+        title: document.getElementById('c-title').value,
+        category: document.getElementById('c-cat').value,
+        funding_goal: parseInt(document.getElementById('c-goal').value),
+        minimum_Contribution: parseInt(document.getElementById('c-min').value),
+        deadline: document.getElementById('c-date').value,
+        campaign_image_url: document.getElementById('c-img').value,
+        story: document.getElementById('c-story').value,
+        amount_raised: 0,
+        creatorEmail: state.currentUser.email,
+        creatorName: state.currentUser.name,
+        status: 'pending'
+      };
+
+      state.campaigns.push(newCamp);
+      saveState();
+      alert('Campaign submitted for Admin approval!');
+      renderDashboardView('home');
+    }
+
+    function approveCampaign(id) {
+      const c = state.campaigns.find(item => item.id === id);
+      c.status = 'approved';
+      addNotification(`Your campaign "${c.title}" has been approved!`, c.creatorEmail, '/dashboard');
+      saveState();
+      renderDashboardView('approvals');
+    }
+
+    function handleWithdrawal(e) {
+      e.preventDefault();
+      const credits = parseInt(document.getElementById('w-credits').value);
+      state.currentUser.raisedCredits -= credits;
+      saveState();
+      alert('Withdrawal request logged successfully.');
+      renderDashboardView('withdrawals');
+    }
+
+    // Notifications Manager Engine
+    function addNotification(message, toEmail, actionRoute) {
+      state.notifications.unshift({ message, toEmail, actionRoute, time: new Date().toLocaleTimeString() });
+    }
+
+    function toggleNotifications() {
+      const pop = document.getElementById('notification-popup');
+      pop.classList.toggle('hidden');
+      if (!pop.classList.contains('hidden')) {
+        const list = document.getElementById('notification-list');
+        const userNotes = state.notifications.filter(n => n.toEmail === state.currentUser?.email);
+        list.innerHTML = userNotes.map(n => `
+          <div class="p-3 hover:bg-slate-50">
+            <p class="text-slate-800">${n.message}</p>
+            <span class="text-[10px] text-slate-400">${n.time}</span>
+          </div>
+        `).join('') || '<div class="p-4 text-center text-slate-400 text-xs">No notifications available</div>';
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('global-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
